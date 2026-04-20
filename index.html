@@ -1,0 +1,923 @@
+Вот обновленная страница: каталог изменен на саженцы, добавлены всплывающие
+карточки с изображениями, описанием плодов и условиями выращивания. ```html
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>Саженцы | Заказ плодовых деревьев и кустов</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: linear-gradient(145deg, #e9f0e8 0%, #d4e0d0 100%);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .order-container {
+        width: 100%;
+        max-width: 100%;
+        min-height: 100vh;
+        background: rgba(255, 255, 245, 0.96);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      .order-header {
+        background: #1a3a2f;
+        color: white;
+        padding: 2rem 2rem;
+        text-align: center;
+        width: 100%;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 8px 20px rgba(0, 0, 0, 0.15);
+        flex-shrink: 0;
+      }
+
+      .order-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-align: center;
+        margin: 0;
+        background: linear-gradient(135deg, #fff9e6, #ffe4b5, #ffd966, #fff0c0);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        filter: drop-shadow(6px 6px 0px rgba(0, 0, 0, 0.35));
+        display: inline-block;
+        width: 100%;
+      }
+
+      @media (max-width: 680px) {
+        .order-header h1 {
+          font-size: 1.8rem;
+        }
+        .order-header {
+          padding: 1.5rem 1rem;
+        }
+      }
+
+      .order-header p {
+        margin-top: 0.8rem;
+        opacity: 0.92;
+        font-size: 0.98rem;
+        background: rgba(0, 0, 0, 0.25);
+        display: inline-block;
+        padding: 0.3rem 1.2rem;
+        border-radius: 60px;
+      }
+
+      .order-body {
+        flex: 1 1 auto;
+        padding: 2rem 2rem;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .items-table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 2rem;
+        border-radius: 1.25rem;
+        border: 1px solid #d0dec8;
+        background: white;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        flex: 1 1 auto;
+        min-height: 200px;
+      }
+
+      .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+
+      .order-table th,
+      .order-table td {
+        padding: 1rem 1.2rem;
+        text-align: left;
+        border-bottom: 1px solid #e2ecd9;
+        vertical-align: middle;
+      }
+
+      .order-table th {
+        background-color: #f4f9ef;
+        font-weight: 700;
+        color: #2a5a45;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+      }
+
+      /* Селект товара с иконкой */
+      .product-select {
+        width: 100%;
+        min-width: 240px;
+        padding: 0.6rem 0.8rem;
+        border-radius: 14px;
+        border: 1px solid #c8dbc0;
+        background-color: white;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .product-select:focus {
+        outline: none;
+        border-color: #4a8b6e;
+        box-shadow: 0 0 0 3px rgba(74, 139, 110, 0.2);
+      }
+
+      .quantity-input {
+        width: 100px;
+        padding: 0.6rem 0.5rem;
+        border-radius: 14px;
+        border: 1px solid #c8dbc0;
+        font-size: 0.9rem;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .price-cell,
+      .row-total {
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .price-cell {
+        color: #2a6b4e;
+        background-color: #fef9e6;
+      }
+      .row-total {
+        color: #1f5e3f;
+        background-color: #f0f9f0;
+        font-size: 1.05rem;
+      }
+
+      .delete-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #9ab894;
+        transition: all 0.2s;
+        padding: 0.2rem 0.6rem;
+        border-radius: 40px;
+      }
+      .delete-btn:hover {
+        background-color: #fee2e2;
+        color: #d14545;
+        transform: scale(1.1);
+      }
+
+      /* Всплывающая карточка (tooltip) */
+      .product-tooltip {
+        position: absolute;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        width: 280px;
+        padding: 1rem;
+        z-index: 1000;
+        border: 1px solid #c8e0bc;
+        backdrop-filter: blur(2px);
+        transition: all 0.15s ease;
+        pointer-events: none;
+      }
+      .tooltip-img {
+        width: 100%;
+        height: 120px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        border-radius: 16px;
+        margin-bottom: 0.8rem;
+        background-color: #f9fff5;
+      }
+      .tooltip-title {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: #2a5a45;
+        margin-bottom: 0.4rem;
+      }
+      .tooltip-fruit {
+        font-size: 0.85rem;
+        color: #b45f2b;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tooltip-desc {
+        font-size: 0.8rem;
+        color: #3a5a4a;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+      }
+      .tooltip-grow {
+        font-size: 0.75rem;
+        color: #6e8f7a;
+        background: #f0f7ec;
+        padding: 6px 8px;
+        border-radius: 12px;
+        margin-top: 6px;
+      }
+
+      .action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.2rem;
+        flex-shrink: 0;
+      }
+      .btn-group {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .add-row-btn,
+      .copy-order-btn,
+      .email-order-btn,
+      .messenger-order-btn {
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 60px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .add-row-btn {
+        background: linear-gradient(135deg, #4a7c5e, #2e5a44);
+        box-shadow: 0 6px 0 #1d3e2f;
+        transform: translateY(-2px);
+      }
+      .add-row-btn:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #1d3e2f;
+      }
+      .copy-order-btn {
+        background: linear-gradient(135deg, #5a7c5e, #3a5a44);
+      }
+      .email-order-btn {
+        background: linear-gradient(135deg, #4a6e7c, #2a4e5e);
+      }
+      .messenger-order-btn {
+        background: linear-gradient(135deg, #5a7c6e, #3a5e4e);
+      }
+      .add-row-btn:hover,
+      .copy-order-btn:hover,
+      .email-order-btn:hover,
+      .messenger-order-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+      }
+
+      .total-section {
+        background: #f1f8ef;
+        padding: 1rem 1.8rem;
+        border-radius: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: baseline;
+        flex-wrap: wrap;
+        box-shadow:
+          inset 0 1px 4px rgba(0, 0, 0, 0.02),
+          0 6px 12px rgba(0, 0, 0, 0.05);
+      }
+      .total-label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2a5a45;
+      }
+      .total-amount {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #2a6b4e, #1a4f38);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        background-color: white;
+        padding: 0.2rem 1.2rem;
+        border-radius: 60px;
+        display: inline-block;
+        box-shadow:
+          inset 0 1px 3px #0001,
+          0 3px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem;
+        max-width: 450px;
+        width: 90%;
+      }
+      .modal-content input {
+        width: 100%;
+        padding: 0.8rem;
+        margin: 1rem 0;
+        border-radius: 1rem;
+        border: 1px solid #c8dbc0;
+      }
+      .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+      }
+      .modal-send {
+        background: #2a5a45;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 2rem;
+        border: none;
+      }
+      .modal-cancel {
+        background: #e2e8f0;
+        padding: 0.6rem 1.2rem;
+        border-radius: 2rem;
+        border: none;
+      }
+
+      .toast-notify {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #2a5a45;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 60px;
+        z-index: 1000;
+        animation: fadeInOut 2s ease forwards;
+        pointer-events: none;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(20px);
+        }
+        15% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+        85% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-10px);
+        }
+      }
+
+      .order-footer {
+        background: #1a3a2f;
+        color: #e0f0e8;
+        padding: 1.3rem 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-shrink: 0;
+      }
+      .contacts-info {
+        display: flex;
+        gap: 1.8rem;
+        flex-wrap: nowrap;
+        align-items: center;
+        overflow-x: auto;
+      }
+      .contact-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.45rem 1rem;
+        border-radius: 40px;
+      }
+      .contact-item a {
+        color: #ffecb3;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .copyright {
+        font-size: 0.8rem;
+        opacity: 0.75;
+      }
+      .empty-row-msg {
+        text-align: center;
+        padding: 2rem;
+        color: #8aae7a;
+        font-style: italic;
+      }
+      .summary-btn {
+        background: rgba(240, 248, 235, 0.9);
+        border: 1px solid #c8e0bc;
+        border-radius: 40px;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #2a5a45;
+      }
+
+      @media (max-width: 900px) {
+        .order-body {
+          padding: 1.5rem;
+        }
+        .contacts-info {
+          gap: 1rem;
+        }
+      }
+      @media (max-width: 680px) {
+        .product-select {
+          min-width: 180px;
+        }
+        .quantity-input {
+          width: 75px;
+        }
+        .total-amount {
+          font-size: 1.6rem;
+        }
+        .btn-group button {
+          padding: 0.5rem 1rem;
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="order-container">
+      <div class="order-header">
+        <h1>🌳 САЖЕНЦЫ ДЛЯ ВАШЕГО САДА 🌿</h1>
+        <p>
+          🍎 Выберите плодовые деревья и кустарники, укажите количество.
+          Наведите на название для подробной информации
+        </p>
+      </div>
+      <div class="order-body">
+        <div class="items-table-wrapper">
+          <table class="order-table" id="orderTable">
+            <thead>
+              <tr>
+                <th>Саженец</th>
+                <th>Цена (₽)</th>
+                <th>Количество</th>
+                <th>Сумма (₽)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="orderRowsContainer"></tbody>
+          </table>
+          <div id="emptyMessage" class="empty-row-msg">
+            🌱 Заказ пуст. Нажмите «Добавить саженец», чтобы начать
+          </div>
+        </div>
+        <div class="action-bar">
+          <div class="btn-group">
+            <button class="add-row-btn" id="addRowBtn">
+              + Добавить саженец
+            </button>
+            <button class="copy-order-btn" id="copyOrderBtn">
+              📋 Копировать
+            </button>
+            <button class="email-order-btn" id="emailOrderBtn">
+              ✉️ Отправить на почту
+            </button>
+            <button class="messenger-order-btn" id="messengerOrderBtn">
+              💬 Отправить в мессенджер
+            </button>
+          </div>
+          <div class="total-section">
+            <span class="total-label">Общая стоимость:</span>
+            <span class="total-amount" id="grandTotal">0 ₽</span>
+          </div>
+        </div>
+      </div>
+      <div class="order-footer">
+        <div class="contacts-info">
+          <div class="contact-item">
+            <span>📞</span><a href="tel:+78005553535">8 (800) 555-35-35</a>
+          </div>
+          <div class="contact-item">
+            <span>📱</span><a href="tel:+79161234567">+7 (916) 123-45-67</a>
+          </div>
+          <div class="contact-item">
+            <span>✉️</span
+            ><a href="mailto:order@example.com">order@example.com</a>
+          </div>
+          <div class="contact-item">
+            <span>💬</span><a href="mailto:support@shop.ru">support@shop.ru</a>
+          </div>
+        </div>
+        <div class="copyright">© 2022 Питомник Васькин сад»</div>
+      </div>
+    </div>
+
+    <div id="emailModal" class="modal">
+      <div class="modal-content">
+        <h3>📧 Отправка заказа</h3>
+        <p>Email получателя:</p>
+        <input
+          type="email"
+          id="recipientEmail"
+          placeholder="email@example.ru"
+          value="order@example.com"
+        />
+        <div class="modal-buttons">
+          <button class="modal-cancel" id="cancelEmailBtn">Отмена</button
+          ><button class="modal-send" id="sendEmailBtn">Отправить</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===================== НОВЫЙ КАТАЛОГ САЖЕНЦЕВ =====================
+      const PRODUCTS = [
+        {
+          id: "apple",
+          name: "Яблоня 'Белый налив'",
+          price: 890,
+          fruitIcon: "🍎",
+          fruitDesc: "Плоды: сладкие, сочные, созревают в августе",
+          description:
+            "Дерево среднерослое, зимостойкое. Урожайность до 80 кг с дерева.",
+          grow: "Солнечное место, суглинистая почва, полив 2-3 раза в месяц. Морозостойка до -35°C.",
+          imageEmoji: "🌳🍎",
+        },
+        {
+          id: "pear",
+          name: "Груша 'Лада'",
+          price: 990,
+          fruitIcon: "🍐",
+          fruitDesc: "Плоды: сочные, маслянистые, сладкие, желтые",
+          description:
+            "Скороплодная, устойчива к парше. Дерево до 3 м, компактное.",
+          grow: "Любит дренированную почву, защиту от ветра. Регулярный полив.",
+          imageEmoji: "🌳🍐",
+        },
+        {
+          id: "cherry",
+          name: "Вишня 'Шоколадница'",
+          price: 750,
+          fruitIcon: "🍒",
+          fruitDesc: "Ягоды: темно-бордовые, сладкие с кислинкой",
+          description: "Самоплодная, урожайная. Куст до 2,5 м.",
+          grow: "Светолюбива, не переносит застоя вод. Морозостойкая.",
+          imageEmoji: "🌸🍒",
+        },
+        {
+          id: "plum",
+          name: "Слива 'Ренклод'",
+          price: 820,
+          fruitIcon: "🟣",
+          fruitDesc: "Плоды: медовые, зеленовато-желтые, ароматные",
+          description: "Высокоурожайный сорт, устойчив к болезням.",
+          grow: "Требует плодородной почвы, умеренный полив. Любит солнце.",
+          imageEmoji: "🌳🟣",
+        },
+        {
+          id: "raspberry",
+          name: "Малина 'Геракл'",
+          price: 550,
+          fruitIcon: "🍓",
+          fruitDesc: "Ягоды: крупные, рубиновые, ремонтантная",
+          description: "Куст мощный, до 1,8 м, плодоносит до заморозков.",
+          grow: "Мульчирование, регулярный полив, полутень переносит.",
+          imageEmoji: "🌿🍓",
+        },
+        {
+          id: "currant",
+          name: "Смородина черная 'Добрыня'",
+          price: 480,
+          fruitIcon: "🫐",
+          fruitDesc: "Ягоды: крупные, сладкие, с блеском",
+          description: "Куст среднерослый, устойчив к мучнистой росе.",
+          grow: "Влажная почва, солнечное место, обрезка весной.",
+          imageEmoji: "🍃🫐",
+        },
+        {
+          id: "gooseberry",
+          name: "Крыжовник 'Маяк'",
+          price: 520,
+          fruitIcon: "🟢",
+          fruitDesc: "Ягоды: крупные, изумрудные, десертные",
+          description: "Бесшипный сорт, урожайный, до 5 кг с куста.",
+          grow: "Любит органику, полив в засуху, зимостоек.",
+          imageEmoji: "🌿🟢",
+        },
+      ];
+
+      let orderItems = [];
+      let nextRowId = 1;
+      let activeTooltip = null;
+
+      const tbody = document.getElementById("orderRowsContainer");
+      const emptyMessageDiv = document.getElementById("emptyMessage");
+      const grandTotalSpan = document.getElementById("grandTotal");
+      const addBtn = document.getElementById("addRowBtn");
+      const copyBtn = document.getElementById("copyOrderBtn");
+      const emailBtn = document.getElementById("emailOrderBtn");
+      const messengerBtn = document.getElementById("messengerOrderBtn");
+      const emailModal = document.getElementById("emailModal");
+      const recipientEmail = document.getElementById("recipientEmail");
+      const cancelEmailBtn = document.getElementById("cancelEmailBtn");
+      const sendEmailBtn = document.getElementById("sendEmailBtn");
+
+      function getProductById(id) {
+        return PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+      }
+      function computeTotal() {
+        return orderItems.reduce(
+          (sum, item) =>
+            sum + getProductById(item.productId).price * (item.quantity || 0),
+          0,
+        );
+      }
+      function updateTotal() {
+        grandTotalSpan.innerText =
+          computeTotal().toLocaleString("ru-RU") + " ₽";
+      }
+
+      function getOrderText() {
+        if (!orderItems.length) return "Заказ пуст";
+        let text = "🌳 ЗАКАЗ САЖЕНЦЕВ\n" + new Date().toLocaleString() + "\n\n";
+        orderItems.forEach((item, i) => {
+          const p = getProductById(item.productId);
+          text += `${i + 1}. ${p.name}\n   ${p.price.toLocaleString()}₽ × ${item.quantity} = ${(p.price * item.quantity).toLocaleString()}₽\n   🍃 ${p.description.substring(0, 60)}...\n`;
+        });
+        text += `\n💰 ИТОГО: ${computeTotal().toLocaleString()} ₽\n📞 Контакты питомника: 8-800-555-35-35, order@example.com`;
+        return text;
+      }
+
+      function showNotification(msg, isErr = false) {
+        const old = document.querySelector(".toast-notify");
+        if (old) old.remove();
+        const toast = document.createElement("div");
+        toast.className = "toast-notify";
+        toast.textContent = msg;
+        if (isErr) toast.style.background = "#b34e3a";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+      }
+
+      // Функция для отображения всплывающей карточки
+      function showTooltip(event, product) {
+        if (activeTooltip) activeTooltip.remove();
+        const tooltip = document.createElement("div");
+        tooltip.className = "product-tooltip";
+        // Эмодзи-рисунок + стилизованное изображение
+        const fruitEmoji = product.fruitIcon || "🍃";
+        tooltip.innerHTML = `
+            <div class="tooltip-img" style="font-size: 4rem; text-align: center; line-height: 1.2;">${product.imageEmoji || "🌳"}</div>
+            <div class="tooltip-title">${product.name}</div>
+            <div class="tooltip-fruit">${fruitEmoji} ${product.fruitDesc}</div>
+            <div class="tooltip-desc">📖 ${product.description}</div>
+            <div class="tooltip-grow">🌱 Условия: ${product.grow}</div>
+        `;
+        document.body.appendChild(tooltip);
+        const rect = event.target.getBoundingClientRect();
+        let left = rect.right + 10;
+        let top = rect.top + window.scrollY;
+        if (left + 280 > window.innerWidth) {
+          left = rect.left - 290;
+        }
+        if (left < 10) left = 10;
+        tooltip.style.left = left + "px";
+        tooltip.style.top = top + "px";
+        activeTooltip = tooltip;
+      }
+
+      function hideTooltip() {
+        if (activeTooltip) {
+          activeTooltip.remove();
+          activeTooltip = null;
+        }
+      }
+
+      function renderRows() {
+        tbody.innerHTML = "";
+        if (orderItems.length === 0) {
+          emptyMessageDiv.style.display = "block";
+          updateTotal();
+          return;
+        }
+        emptyMessageDiv.style.display = "none";
+        orderItems.forEach((item) => {
+          const p = getProductById(item.productId);
+          const rowTotal = p.price * item.quantity;
+          const tr = document.createElement("tr");
+
+          const tdProd = document.createElement("td");
+          const sel = document.createElement("select");
+          sel.className = "product-select";
+          sel.setAttribute("data-id", item.id);
+          PRODUCTS.forEach((prod) => {
+            const opt = document.createElement("option");
+            opt.value = prod.id;
+            opt.textContent = `${prod.name} — ${prod.price.toLocaleString()} ₽`;
+            if (prod.id === item.productId) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          // События для всплывающей подсказки при наведении на select
+          sel.addEventListener("mouseenter", (e) => {
+            showTooltip(e, getProductById(sel.value));
+          });
+          sel.addEventListener("mouseleave", () => {
+            hideTooltip();
+          });
+          sel.addEventListener("change", (e) => {
+            const newId = e.target.value;
+            const target = orderItems.find((i) => i.id === item.id);
+            if (target) {
+              target.productId = newId;
+              if (target.quantity < 1) target.quantity = 1;
+              renderRows();
+            }
+            hideTooltip();
+          });
+          tdProd.appendChild(sel);
+
+          const tdPrice = document.createElement("td");
+          tdPrice.className = "price-cell";
+          tdPrice.textContent = p.price.toLocaleString() + " ₽";
+          const tdQty = document.createElement("td");
+          const qtyInp = document.createElement("input");
+          qtyInp.type = "number";
+          qtyInp.value = item.quantity;
+          qtyInp.min = 1;
+          qtyInp.className = "quantity-input";
+          qtyInp.onchange = (e) => {
+            let val = parseInt(e.target.value);
+            if (isNaN(val) || val < 1) val = 1;
+            const target = orderItems.find((i) => i.id === item.id);
+            if (target) {
+              target.quantity = val;
+              renderRows();
+            }
+          };
+          tdQty.appendChild(qtyInp);
+          const tdSum = document.createElement("td");
+          tdSum.className = "row-total";
+          tdSum.textContent = rowTotal.toLocaleString() + " ₽";
+          const tdAct = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.innerHTML = "🗑️";
+          delBtn.className = "delete-btn";
+          delBtn.onclick = () => {
+            orderItems = orderItems.filter((i) => i.id !== item.id);
+            renderRows();
+          };
+          tdAct.appendChild(delBtn);
+          tr.append(tdProd, tdPrice, tdQty, tdSum, tdAct);
+          tbody.appendChild(tr);
+        });
+        updateTotal();
+      }
+
+      function addRow() {
+        orderItems.push({
+          id: nextRowId++,
+          productId: PRODUCTS[0].id,
+          quantity: 1,
+        });
+        renderRows();
+        setTimeout(
+          () =>
+            tbody.lastElementChild?.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+            }),
+          50,
+        );
+      }
+      addBtn.onclick = addRow;
+
+      copyBtn.onclick = async () => {
+        if (!orderItems.length) {
+          showNotification("Заказ пуст!", true);
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(getOrderText());
+          showNotification("✅ Заказ скопирован");
+        } catch {
+          showNotification("Ошибка", true);
+        }
+      };
+
+      function sendByEmail(email) {
+        if (!orderItems.length) {
+          showNotification("Заказ пуст!", true);
+          return false;
+        }
+        const subject = encodeURIComponent("Заказ саженцев из питомника");
+        const body = encodeURIComponent(getOrderText());
+        window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+        return true;
+      }
+      emailBtn.onclick = () => {
+        emailModal.style.display = "flex";
+      };
+      cancelEmailBtn.onclick = () => {
+        emailModal.style.display = "none";
+      };
+      sendEmailBtn.onclick = () => {
+        let email = recipientEmail.value.trim();
+        if (!email || !/^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email)) {
+          showNotification("Введите корректный email", true);
+          return;
+        }
+        emailModal.style.display = "none";
+        if (sendByEmail(email))
+          showNotification(`Открывается почтовый клиент для ${email}`);
+      };
+      window.onclick = (e) => {
+        if (e.target === emailModal) emailModal.style.display = "none";
+      };
+
+      messengerBtn.onclick = () => {
+        if (!orderItems.length) {
+          showNotification("Заказ пуст!", true);
+          return;
+        }
+        const text = encodeURIComponent(getOrderText());
+        const useWhatsApp = confirm(
+          "Выберите мессенджер:\nOK — WhatsApp\nОтмена — Telegram",
+        );
+        if (useWhatsApp) window.open(`https://wa.me/?text=${text}`, "_blank");
+        else window.open(`https://t.me/share/url?url=&text=${text}`, "_blank");
+        showNotification("Открываем мессенджер");
+      };
+
+      // Сводка
+      const actionDiv = document.querySelector(".action-bar");
+      if (actionDiv && !document.getElementById("summaryBtn")) {
+        const sumBtn = document.createElement("button");
+        sumBtn.textContent = "📋 Сводка заказа";
+        sumBtn.className = "summary-btn";
+        sumBtn.onclick = () => {
+          if (!orderItems.length) alert("Заказ пуст");
+          else alert(getOrderText());
+        };
+        document.querySelector(".btn-group")?.appendChild(sumBtn);
+      }
+
+      orderItems = [];
+      nextRowId = 1;
+      renderRows();
+    </script>
+  </body>
+</html>
+```
